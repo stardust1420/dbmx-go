@@ -24,7 +24,7 @@ func TestVaultClient(t *testing.T) {
 	c := NewClient(Credentials{BaseURL: srv.URL, AccessToken: "token"})
 	ctx := context.Background()
 
-	reply = `{"success":true,"data":{"items":[{"item_id":"i","version":2,"blob":"eA==","deleted":false,"seq":9}],"seq":9},"status_code":200}`
+	reply = `{"success":true,"data":{"items":[{"item_id":"i","version":2,"blob":"eA==","deleted":false,"seq":9}],"seq":9,"more":true},"status_code":200}`
 	page, err := c.ListVaultItems(ctx, 7)
 	if err != nil {
 		t.Fatal(err)
@@ -32,7 +32,7 @@ func TestVaultClient(t *testing.T) {
 	if method != http.MethodGet || path != "/api/v1/vault/items" || query != "since=7" {
 		t.Fatalf("got %s %s?%s", method, path, query)
 	}
-	if page.Seq != 9 || len(page.Items) != 1 || !bytes.Equal(page.Items[0].Blob, []byte("x")) || page.Items[0].Version != 2 {
+	if page.Seq != 9 || !page.More || len(page.Items) != 1 || !bytes.Equal(page.Items[0].Blob, []byte("x")) || page.Items[0].Version != 2 {
 		t.Fatalf("page %+v", page)
 	}
 

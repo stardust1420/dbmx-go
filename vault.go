@@ -22,11 +22,12 @@ type VaultItem struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// ItemPage is the items changed after a cursor; Seq is the cursor to send
-// next.
+// ItemPage is one page of the items changed after a cursor; Seq is the
+// cursor to send next, and More says another page follows.
 type ItemPage struct {
 	Items []VaultItem `json:"items"`
 	Seq   int64       `json:"seq"`
+	More  bool        `json:"more"`
 }
 
 type sealedKey struct {
@@ -41,7 +42,8 @@ func apiStatus(err error) int {
 	return 0
 }
 
-// IsStale reports a write refused for carrying a version that isn't next.
+// IsStale reports a 409: a write whose version isn't next, or a key that
+// already exists (re-read it).
 func IsStale(err error) bool { return apiStatus(err) == http.StatusConflict }
 
 // IsNotFound reports a 404, such as no vault or org key yet.
