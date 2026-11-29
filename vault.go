@@ -69,10 +69,15 @@ func (c *Client) PutVaultItem(ctx context.Context, it VaultItem) (VaultItem, err
 	return call[VaultItem](ctx, c, PUT, "/api/v1/vault/items", it, "put vault item")
 }
 
+// OrgKey is the org key sealed to the caller, and the user who sealed it.
+type OrgKey struct {
+	SealedKey []byte `json:"sealed_key"`
+	SealedBy  string `json:"sealed_by"`
+}
+
 // GetOrgKey returns the org key sealed to the caller.
-func (c *Client) GetOrgKey(ctx context.Context, orgID string) ([]byte, error) {
-	out, err := call[sealedKey](ctx, c, GET, orgPath(orgID, "key"), nil, "get org key")
-	return out.SealedKey, err
+func (c *Client) GetOrgKey(ctx context.Context, orgID string) (OrgKey, error) {
+	return call[OrgKey](ctx, c, GET, orgPath(orgID, "key"), nil, "get org key")
 }
 
 // PutOrgKey saves the org key sealed to holderUserID; the owner only.

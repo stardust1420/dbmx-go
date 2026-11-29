@@ -49,9 +49,9 @@ func TestVaultClient(t *testing.T) {
 		t.Fatalf("sent %s", body)
 	}
 
-	reply = `{"success":true,"data":{"sealed_key":"azE="},"status_code":200}`
-	if k, err := c.GetOrgKey(ctx, "o"); err != nil || string(k) != "k1" || path != "/api/v1/orgs/o/key" {
-		t.Fatalf("org key %q, %v, %s", k, err, path)
+	reply = `{"success":true,"data":{"sealed_key":"azE=","sealed_by":"u1"},"status_code":200}`
+	if k, err := c.GetOrgKey(ctx, "o"); err != nil || string(k.SealedKey) != "k1" || k.SealedBy != "u1" || path != "/api/v1/orgs/o/key" {
+		t.Fatalf("org key %+v, %v, %s", k, err, path)
 	}
 	reply = `{"success":true,"data":true,"status_code":200}`
 	if err := c.PutOrgKey(ctx, "o", "u", []byte("k1")); err != nil || path != "/api/v1/orgs/o/keys" {
