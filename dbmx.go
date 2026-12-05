@@ -515,6 +515,9 @@ func (c *Client) Chat(ctx context.Context, r ChatReq) (CreateAChatCompletionMess
 	}
 
 	choices := ChatRes.Data.Choices
+	if len(choices) == 0 {
+		return CreateAChatCompletionMessage{}, errors.New("dbmx: chat answer has no choices")
+	}
 	message := choices[len(choices)-1].Message
 	message.ID = ChatRes.Data.ID
 

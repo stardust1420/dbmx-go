@@ -67,6 +67,18 @@ func TestCheckoutSendsInterval(t *testing.T) {
 	}
 }
 
+// TestChatWithoutChoices: a 200 with no choices is an error, not a panic.
+func TestChatWithoutChoices(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"success":true,"data":{"id":"c1","choices":[]}}`))
+	}))
+	defer srv.Close()
+	c := NewClient(Credentials{BaseURL: srv.URL, AccessToken: "token"})
+	if _, err := c.Chat(context.Background(), ChatReq{}); err == nil {
+		t.Fatal("want an error for an answer with no choices")
+	}
+}
+
 // TestAILimitErrors: the two AI 429s get their own errors, any other 429 stays
 // an APIError, and Chat sends the schema context.
 func TestAILimitErrors(t *testing.T) {
