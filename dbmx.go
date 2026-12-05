@@ -48,6 +48,14 @@ func (h httpMethod) ToString() string {
 // ErrPlanRequired is returned when the server answers 402: the user has no plan.
 var ErrPlanRequired = errors.New("plan required")
 
+// ErrAIBudgetExceeded is returned when the server answers 429 ai_budget_exceeded:
+// the monthly AI allowance is used up.
+var ErrAIBudgetExceeded = errors.New("ai budget exceeded")
+
+// ErrAIRateLimited is returned when the server answers 429 ai_rate_limited:
+// too many chat requests in a minute.
+var ErrAIRateLimited = errors.New("ai rate limited")
+
 // APIError is a non-2xx answer other than 402. Message is the server's own
 // message, fit to show the user.
 type APIError struct {
@@ -130,6 +138,14 @@ func httpHandler(ctx context.Context, args httpHandlerArgs) ([]byte, error) {
 	// Check for error
 	if res.StatusCode == http.StatusPaymentRequired {
 		return nil, fmt.Errorf("%w: %s", ErrPlanRequired, string(responseBytes))
+	}
+	if res.StatusCode == http.StatusTooManyRequests {
+		switch errorMessage(responseBytes) {
+		case "ai_budget_exceeded":
+			return nil, fmt.Errorf("%w: %s", ErrAIBudgetExceeded, string(responseBytes))
+		case "ai_rate_limited":
+			return nil, fmt.Errorf("%w: %s", ErrAIRateLimited, string(responseBytes))
+		}
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		return nil, &APIError{Status: res.StatusCode, Message: errorMessage(responseBytes), body: string(responseBytes)}
@@ -450,8 +466,9 @@ type Message struct {
 	Content string `json:"content"`
 }
 type ChatReq struct {
-	Model    string    `json:"model"`
-	Messages []Message `json:"messages"`
+	Model         string    `json:"model"`
+	SchemaContext string    `json:"schema_context"`
+	Messages      []Message `json:"messages"`
 }
 
 type CreateAChatCompletionMessage struct {
